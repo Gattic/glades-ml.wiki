@@ -27,3 +27,41 @@ This creates the skeleton of the network. This does **not** contain weights! The
 ## GMath
 
 GMath contains machine learning helper functions like one hot encoding and activation functions.
+
+## Examples
+
+Create and Save a Neural Network
+```
+/* ========= Create and Save a NN ========= */
+// Create the layers
+InputLayerInfo* newInputLayer = new InputLayerInfo(0.0f, 1);
+std::vector<HiddenLayerInfo*> newHiddenLayers;
+newHiddenLayers.push_back(new HiddenLayerInfo(2, 0.01f, 0.0f, 0.0f, 0.0f, 0, 0.0f));
+OutputLayerInfo* newOutputLayer = new OutputLayerInfo(1, OutputLayerInfo::REGRESSION);
+NNInfo* formInfo = new glades::NNInfo("NeuralNet1", newInputLayer, newHiddenLayers, newOutputLayer);
+
+// Save the NN here to use or later, we can also run it now
+NNetwork cNetwork = NNetwork(formInfo);
+glades::saveNeuralNetwork(cNetwork);
+```
+
+Load and Run Neural Network
+```
+/* ========= Load and Run a NN ========= */
+// Load the neural network
+std::string netName = "NeuralNet1";
+glades::NNetwork cNetwork;
+if (!cNetwork.load(netName))
+{
+	printf("[NN] Unable to load \"%s\"", netName.c_str());
+	return retList;
+}
+
+// Termination Conditions
+// Leave as blank (will run forever)
+glades::Terminator* Arnold = new glades::Terminator();
+
+// Run the training and retrieve a metanetwork
+shmea::GTable inputTable(testFName, ',', importType);
+glades::MetaNetwork* newTrainNet = glades::train(&cNetwork, inputTable, Arnold);
+```
